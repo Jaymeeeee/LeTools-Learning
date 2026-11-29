@@ -222,7 +222,8 @@ def run_single_episode(config, policy, preprocessor, postprocessor, episode, out
         # Prepare to collect every rewards and all the frames of the episode,
         # from initial state to final state.
         rewards = []
-        cam_keys = [k for k in observation.keys() if "images" in k or "depth" in k]
+        cam_keys = []
+        # cam_keys = [k for k in observation.keys() if "images" in k or "depth" in k]
 
         frame_temp_dirs = {}
         for k in cam_keys:

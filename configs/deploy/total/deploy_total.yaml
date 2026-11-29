@@ -7,7 +7,7 @@ env:  # 推理环境设置。
   5w_lowerlock: [0, 0, 0, 0]  # 全身模式下按 /lb_leg_traj index 锁定；1 使用 go_bag_path 首帧值，0 正常运动。推理和 bag 播放均生效。
   control_mode: joint  # 控制方式。
   which_arm: both  # 控制左手、右手还是双手。
-  head_init: [0, 0]  # 仿真中使用的头部初始角度 [yaw, pitch]。真机不会使用此角度。
+  head_init: null  # 仿真中使用的头部初始角度 [yaw, pitch]。真机不会使用此角度。
 
   ros_rate: 10  # ROS 运行频率。
   direct_to_wbc: false  # 是否直接发给 WBC。
