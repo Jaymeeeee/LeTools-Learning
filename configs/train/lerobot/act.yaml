@@ -1,12 +1,12 @@
 # LeRobot ACT 简化配置。
 dataset: 
-  repo_id: "lerobot/task2_filtered200"  # 数据集名字，用来做标识。
-  root: /root/autodl-tmp/Projects/datasets/lerobot_task2_filtered200  # 数据地址
+  repo_id: "local/task2_sg100_binary"
+  root: ../datasets/task2_sg100_binary  # 每只 SG100 手一个开合位，状态 16 维、动作 19 维。
 
 training: 
   resume: false  # 是否从 output_dir 最新 checkpoint 继续训；续训改为 true，并修改 output_dir 为上阶段 run 的产物路径，如 outputs/train/act_YYYYMMDD_HHMMSS。
-  output_dir: "outputs/train/act" # 权重存储路径
-  job_name: "act"  # 实验名。
+  output_dir: "outputs/train/act_task2_sg100_binary"
+  job_name: "act_task2_sg100_binary"
   batch_size: 32  
   steps: 500000  # 总训练步数
   save_freq: 50000  # 每N步保存一次权重

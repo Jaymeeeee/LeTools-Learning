@@ -93,6 +93,7 @@ class ConfigEnv:
     qiangnao_dof_needed: int = 1
     sg100_dof_needed: int = 1
     sg100_dof_offset: int = 0
+    sim_reset_sg100: bool = False  # 仿真每回合开始时下发 sg100_init_pose。
     # 姿态使用弧度，顺序为左手 11 + 右手 11（TH_CMC_ABD, TH_MCP_FLEX, TH_IP_FLEX,
     # IF_MCP_ABD, IF_MCP_FLEX, IF_PIP_FLEX, MF_MCP_FLEX, MF_PIP_FLEX,
     # LF_MCP_ABD, LF_MCP_FLEX, LF_PIP_FLEX）。

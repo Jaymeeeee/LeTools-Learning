@@ -12,7 +12,8 @@ from kuavo_deploy.kuavo_env.KuavoBaseRosEnv import KuavoBaseRosEnv
 
 class KuavoSimEnv(KuavoBaseRosEnv):
     def _reset_eef(self):
-        return
+        if self.eef_type == "sg100" and self.sim_reset_sg100:
+            super()._reset_eef()
 
     def compute_reward(self):
         return 0

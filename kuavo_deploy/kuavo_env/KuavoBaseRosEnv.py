@@ -123,6 +123,7 @@ class KuavoBaseRosEnv(gym.Env):
         self.direct_to_wbc = config_kuavo_env.direct_to_wbc
         self.qiangnao_dof_needed = config_kuavo_env.qiangnao_dof_needed
         self.sg100_dof_needed = config_kuavo_env.sg100_dof_needed
+        self.sim_reset_sg100 = config_kuavo_env.sim_reset_sg100
         self.sg100_dof_offset = config_kuavo_env.sg100_dof_offset
         self.sg100_open_pose = np.asarray(config_kuavo_env.sg100_open_pose, dtype=np.float64)
         self.sg100_close_pose = np.asarray(config_kuavo_env.sg100_close_pose, dtype=np.float64)

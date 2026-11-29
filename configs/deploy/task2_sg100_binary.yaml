@@ -1,0 +1,30 @@
+env:
+  inference_env: sim
+  platform_type: "5w"
+  5w_base_move: true
+  which_arm: both
+  eef_type: sg100
+  ros_rate: 10
+  image_size: [640, 480]
+  camera_encoding: jpeg
+  sg100_dof_needed: 1
+  sg100_dof_offset: 0  # thumb_j1，张手 1.0 rad，闭手 2.1 rad。
+  is_binary: true
+  sg100_binary_ratio: 0.5
+  is_binary_sg100_action: true
+  sg100_action_threshold: 0.5
+  sim_reset_sg100: true
+  sg100_open_pose: &box_open [1, -1, 0, -1, 1, 0, 1, 0, 3, 1, 0, 1, -1, 0, -1, 1, 0, 1, 0, 3, 1, 0]
+  sg100_close_pose: [2.1, -1, 0, 0, 1, 0, 1, 0, 3, 1, 0, 2.1, -1, 0, 0, 1, 0, 1, 0, 3, 1, 0]
+  sg100_init_pose: *box_open
+  limits:
+    gripper:
+      min: [0, 0]
+      max: [1, 1]
+
+inference:
+  policy_type: act
+  pretrained_path: outputs/train/act_task2_sg100_binary/checkpoints/last/pretrained_model
+  eval_episodes: 10
+  max_episode_steps: 500
+  task_prompt: "Pick and Place"
