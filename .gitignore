@@ -206,7 +206,17 @@ marimo/_static/
 marimo/_lsp/
 __marimo__/
 
-outputs/
+# Training outputs; publish only the final task1 ACT inference model.
+outputs/*
+!outputs/train/
+outputs/train/*
+!outputs/train/act_task1_20261203/
+outputs/train/act_task1_20261203/*
+!outputs/train/act_task1_20261203/checkpoints/
+outputs/train/act_task1_20261203/checkpoints/*
+!outputs/train/act_task1_20261203/checkpoints/320000/
+outputs/train/act_task1_20261203/checkpoints/320000/*
+!outputs/train/act_task1_20261203/checkpoints/320000/pretrained_model/
 
 log/
 .vscode/
