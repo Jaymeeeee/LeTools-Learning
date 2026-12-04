@@ -14,17 +14,31 @@ env:  # 推理环境设置
   image_size: [640, 480]  # 相机缩放尺寸 option: [640, 480](仿真)/[848, 480](真机）
   camera_encoding: jpeg  # 相机编码格式: "jpeg" 或 "h265"。h265 时自动订阅 H265 stream topic 并进行实时解码。
 
-  # Task 2 连续关节模型：每手 11 维，双手状态共 36 维，含底盘的动作共 39 维。
-  sg100_dof_needed: 11
-  sg100_dof_offset: 0
-  is_binary: false                # 观测保留每个关节的反馈值。
-  is_binary_sg100_action: false   # 下发各关节的连续目标角。
-  sim_reset_sg100: false          # 沿用仿真场景的初始手姿。
+  # Task 2 抓箱模型使用 16 维状态和 19 维动作，左右手各有一个开合值。
+  sg100_dof_needed: 1
+  sg100_dof_offset: 0  # thumb_j1
+  is_binary: true
+  sg100_binary_ratio: 0.5  # thumb_j1 实测角度 > 1.55 rad 时记为闭手。
+  is_binary_sg100_action: true
+  sg100_action_threshold: 0.5  # 模型输出 > 0.5 时闭手，否则张手。
+  limits:
+    gripper:
+      min: [0, 0]
+      max: [1, 1]
+  # 每行对应一只手的 11 个关节角（弧度），左手在前。
+  sg100_open_pose: &box_open [
+    1.0, -1, 0, -1, 1, 0, 1, 0, 3, 1, 0,
+    1.0, -1, 0, -1, 1, 0, 1, 0, 3, 1, 0]
+  sg100_close_pose: [
+    2.1, -1, 0, 0, 1, 0, 1, 0, 3, 1, 0,
+    2.1, -1, 0, 0, 1, 0, 1, 0, 3, 1, 0]
+  sim_reset_sg100: true
+  sg100_init_pose: *box_open
 
 inference:  # 推理和评测设置
   go_bag_path: null    # bag 回放路径
   policy_type: act  # 要加载的模型类型,外挂模式选择client, 选择client模式后下面的pretrained_path失去作用
-  pretrained_path: outputs/train/act_20261126_113229/checkpoints/500000/pretrained_model  # 要加载的权重路径。
+  pretrained_path: /home/robot/kuavo-workspace/LeTools-Learning/outputs/train/act_task2_sg100_binary_20261130_154418/checkpoints/450000/pretrained_model  # 要加载的权重路径。
   eval_episodes: 10  # 评测跑多少条
   max_episode_steps: 500  # 每条最多跑多少步
   task_prompt: "Pick and Place"
