@@ -87,6 +87,7 @@ class ConfigEnv:
     qiangnao_dof_needed: int = 1
     sg100_dof_needed: int = 1
     sg100_dof_offset: int = 0
+    sg100_full_hand_units: str = "legacy"  # legacy model values are radians / 1.57
     sg100_open_pose: List[float] = field(default_factory=lambda: [0.0] * 22)
     sg100_close_pose: List[float] = field(default_factory=lambda: [1.57] * 22)
     sg100_init_pose: List[float] = field(default_factory=lambda: [0.0] * 22)
@@ -144,6 +145,8 @@ class ConfigEnv:
             # raise ValueError("qiangnao_dof_needed must be either 1 or 7")
         if self.sg100_dof_needed not in (1, 11):
             raise ValueError("sg100_dof_needed must be 1 or 11")
+        if self.sg100_full_hand_units not in ("legacy", "radians"):
+            raise ValueError("sg100_full_hand_units must be 'legacy' or 'radians'")
         if not isinstance(self.sg100_dof_offset, int) or self.sg100_dof_offset < 0:
             raise ValueError("sg100_dof_offset must be a non-negative integer")
         if self.sg100_dof_offset + self.sg100_dof_needed > 11:
@@ -161,6 +164,12 @@ class ConfigEnv:
             raise ValueError("sg100_action_threshold must be in [0, 1]")
 
     # -------- Derived properties ----------
+    @property
+    def sg100_radians_per_unit(self) -> float:
+        if self.sg100_dof_needed == 11 and self.sg100_full_hand_units == "radians":
+            return 1.0
+        return 1.57
+
     @property
     def use_5w_wholebody(self) -> bool:
         return self.platform_type.lower() == "5w" and self.enable_5w_wholebody

@@ -126,6 +126,7 @@ def _load_bag_frames(
     frames: list[dict[str, Any]] = []
     bag_reader = kuavo.KuavoRosbagReader()
     arm_start, arm_end = get_arm_joint_slice(kuavo.PLATFORM_TYPE)
+    sg100_scale = config.env.sg100_radians_per_unit
     first_raw_state: np.ndarray | None = None
     first_raw_action: np.ndarray | None = None
 
@@ -219,8 +220,8 @@ def _load_bag_frames(
         claw_action = _normalize_binary_or_range(claw_action, binary_threshold=50, scale=100)
         qiangnao_state = _normalize_binary_or_range(qiangnao_state, binary_threshold=50, scale=100)
         qiangnao_action = _normalize_binary_or_range(qiangnao_action, binary_threshold=50, scale=100)
-        sg100_state = _normalize_binary_or_range(sg100_state, binary_threshold=0.785, scale=1.57)
-        sg100_action = _normalize_binary_or_range(sg100_action, binary_threshold=0.785, scale=1.57)
+        sg100_state = _normalize_binary_or_range(sg100_state, binary_threshold=0.785, scale=sg100_scale)
+        sg100_action = _normalize_binary_or_range(sg100_action, binary_threshold=0.785, scale=sg100_scale)
         rq2f85_state = _normalize_binary_or_range(rq2f85_state, binary_threshold=0.4, scale=0.8)
         rq2f85_action = _normalize_binary_or_range(rq2f85_action, binary_threshold=70, scale=255)
 

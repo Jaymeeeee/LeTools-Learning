@@ -36,6 +36,7 @@ class ObsBuffer:
         env_cfg = config
         self.which_arm = env_cfg.which_arm
         self.platform_type = env_cfg.platform_type
+        self.sg100_radians_per_unit = env_cfg.sg100_radians_per_unit
 
         # === 观测定义 ===
         self.obs_key_map = obs_key_map or env_cfg.obs_key_map or {}
@@ -213,7 +214,7 @@ class ObsBuffer:
         if len(joint) != 22:
             log_robot.warning(f"Discarding SG100 state with {len(joint)} positions; expected 22")
             return
-        joint = [float(value) / 1.57 for value in joint]
+        joint = [float(value) / self.sg100_radians_per_unit for value in joint]
         slices = handle.get("params", {}).get("slice") or []
         joint = [value for start, end in slices for value in joint[start:end]]
         self._append_data(key, joint, msg.header.stamp.to_sec())

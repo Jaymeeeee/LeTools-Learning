@@ -6,6 +6,7 @@ env:  # 推理环境设置
   5w_lowerlock: [0, 0, 0, 0]  # 全身模式下按 /lb_leg_traj index 锁定；1 会锁定对应关节并使用 go_bag_path 首帧值，0 正常运动。仅动最后一个设为 [1,1,1,0]；
   which_arm: right  # 控制左手、右手还是双手 option: both/left/right
   eef_type: sg100  # 夹爪或手型类型  option: leju_claw/qiangnao/sg100/rq2f85(仿真)
+  sg100_full_hand_units: radians  # 当前 task1 权重的 11 维手指状态和动作使用实际弧度
   ros_rate: 10  # 推理频率
   direct_to_wbc: false  # 是否使用direct to wbc模式。
   enable_action_interpolation: true
@@ -19,7 +20,7 @@ inference:  # 推理和评测设置
   policy_type: act  # 要加载的模型类型,外挂模式选择client, 选择client模式后下面的pretrained_path失去作用
   pretrained_path: /home/robot/kuavo-workspace/LeTools-Learning/outputs/train/act_task1_20261203/checkpoints/320000/pretrained_model  # 要加载的权重路径。
   eval_episodes: 10  # 评测跑多少条
-  max_episode_steps: 200  # 每条最多跑多少步
+  max_episode_steps: 1000  # 每条最多跑多少步
   task_prompt: "Pick and Place"
 
   async_inference: false

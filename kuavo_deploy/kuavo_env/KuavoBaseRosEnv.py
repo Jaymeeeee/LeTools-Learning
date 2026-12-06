@@ -92,6 +92,7 @@ class KuavoBaseRosEnv(gym.Env):
         self.direct_to_wbc = config_kuavo_env.direct_to_wbc
         self.qiangnao_dof_needed = config_kuavo_env.qiangnao_dof_needed
         self.sg100_dof_needed = config_kuavo_env.sg100_dof_needed
+        self.sg100_radians_per_unit = config_kuavo_env.sg100_radians_per_unit
         self.sg100_dof_offset = config_kuavo_env.sg100_dof_offset
         self.sg100_open_pose = np.asarray(config_kuavo_env.sg100_open_pose, dtype=np.float64)
         self.sg100_close_pose = np.asarray(config_kuavo_env.sg100_close_pose, dtype=np.float64)
@@ -667,11 +668,7 @@ class KuavoBaseRosEnv(gym.Env):
                             else SG100HandCommand.MODE_JOINT_POSITION)
                     modes = [mode] * 11
                 elif values.size == 11:
-                    # Full-hand datasets store each raw joint angle divided by
-                    # 1.57. Some SG100 joints legitimately use negative values
-                    # (for example right thumb_j2), so do not apply the scalar
-                    # open/close clipping here.
-                    positions = values * 1.57
+                    positions = values * self.sg100_radians_per_unit
                     modes = [SG100HandCommand.MODE_JOINT_POSITION] * 11
                 else:
                     raise ValueError(f"SG100 action must have 1 or 11 values per hand, got {values.size}")
