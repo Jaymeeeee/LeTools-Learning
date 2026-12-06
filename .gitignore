@@ -241,3 +241,12 @@ kuavo_server/README.md
 
 # CarlOS project artifacts
 .carlos/
+
+# Final ACT task1 full dataset inference checkpoint.
+!outputs/train/act_20261204_231309/
+outputs/train/act_20261204_231309/*
+!outputs/train/act_20261204_231309/checkpoints/
+outputs/train/act_20261204_231309/checkpoints/*
+!outputs/train/act_20261204_231309/checkpoints/320000/
+outputs/train/act_20261204_231309/checkpoints/320000/*
+!outputs/train/act_20261204_231309/checkpoints/320000/pretrained_model/
