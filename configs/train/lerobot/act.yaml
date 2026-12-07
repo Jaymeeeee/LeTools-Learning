@@ -1,26 +1,34 @@
 # LeRobot ACT 简化配置。
 dataset: 
-  repo_id: "lerobot/your_dataset"  # 数据集名字，用来做标识。
-  root: null  # 数据地址
+  repo_id: "lerobot/task3_loop_feed_first_pass_200"  # 数据集名字，用来做标识。
+  root: /root/autodl-tmp/Projects/datasets/task3_loop_feed_first_pass_200/lerobot  # 数据地址
 
-training: 
-  resume: false  # 是否从 output_dir 最新 checkpoint 继续训；续训改为 true，并修改 output_dir 为上阶段 run 的产物路径，如 outputs/train/act_YYYYMMDD_HHMMSS。
-  output_dir: "outputs/train/act" # 权重存储路径
-  job_name: "act"  # 实验名。
-  batch_size: 32  
-  steps: 100000  # 总训练步数
-  save_freq: 20000  # 每N步保存一次权重
-  num_workers: 8  
-  seed: 1000  
+training:
+  resume: false
+  output_dir: "outputs/train/act"
+  job_name: task3_loop_feed_first_pass_200
+  batch_size: 32
+  steps: 480000
+  save_freq: 48000
+  save_checkpoint: true
+  num_workers: 16
+  prefetch_factor: 2
+  persistent_workers: true
+  seed: 1000
+  eval_freq: 0
+  log_freq: 100
+  use_policy_training_preset: true
+  scheduler: null
 
 wandb:  # wandb的一些设置
-  enable: true  # 是否启用 wandb。
+  enable: false  # 是否启用 wandb。
   project: "lerobot_act"  # wandb 项目名。
 
 policy: 
   type: "act" 
   pretrained_path: null  # 从已有 checkpoint 微调时填写。二阶段微调请改为上一 run 的 <policy_name>_YYYYMMDD_HHMMSS/checkpoints/<step>/pretrained_model 路径。 
-  use_amp: false  # 是否启用混合精度。
-  chunk_size: 100  # 每次预测多长的动作序列。
-  n_action_steps: 100  # 每次真正执行多少步动作。
+  use_amp: true  # 是否启用混合精度。
+  push_to_hub: false
+  chunk_size: 48  # 每次预测多长的动作序列。
+  n_action_steps: 48  # 每次真正执行多少步动作。
   temporal_ensemble_coeff: null  # 推理时的时间集成参数。

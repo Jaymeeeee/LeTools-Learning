@@ -20,8 +20,8 @@ training:
   prefetch_factor: 4  # 每个DataLoader工作进程预取的批次数量
   persistent_workers: true  # 在epoch/迭代之间保持DataLoader工作进程活跃
   steps: 100000  # 
-  eval_freq: 20000  # 每N训练步运行一次评估
-  log_freq: 200  # 每N训练步记录一次指标
+  eval_freq: 0  # 每N训练步运行一次评估
+  log_freq: 100  # 每N训练步记录一次指标
   tolerance_s: 1.0e-4  # 对齐视频帧到样本时的时间戳容差，单位为秒
   save_checkpoint: true  # 训练期间是否保存checkpoint
   save_freq: 20000  # 每N训练步保存一次checkpoint
