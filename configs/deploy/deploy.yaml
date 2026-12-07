@@ -1,5 +1,6 @@
 env:  # 推理环境设置
   inference_env: sim  # 选仿真还是真机 option: sim/real
+  head_init: [0.0, 0.349066]  # 任务一采集视角，低头 20°
   platform_type: "5w"  # 机器人型号 option: "4pro"/"5"/"5w"
   5w_wholebody: false  # 仅5w生效；在 observation.state/action 末尾追加并控制4维下半身
   5w_base_move: false  # 仅5w生效；从 action 末尾读取 [vx, vy, vyaw] 并发布 /cmd_vel
@@ -18,9 +19,9 @@ env:  # 推理环境设置
 inference:  # 推理和评测设置
   go_bag_path: null    # bag 回放路径
   policy_type: act  # 要加载的模型类型,外挂模式选择client, 选择client模式后下面的pretrained_path失去作用
-  pretrained_path: /home/robot/kuavo-workspace/LeTools-Learning/outputs/train/act_task1_20261203/checkpoints/320000/pretrained_model  # 要加载的权重路径。
+  pretrained_path: /home/robot/kuavo-workspace/LeTools-Learning/outputs/train/act_20261204_231309/checkpoints/320000/pretrained_model  # 要加载的权重路径。
   eval_episodes: 10  # 评测跑多少条
-  max_episode_steps: 1000  # 每条最多跑多少步
+  max_episode_steps: 700  # 每条最多跑多少步
   task_prompt: "Pick and Place"
 
   async_inference: false
