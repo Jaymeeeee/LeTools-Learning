@@ -92,6 +92,7 @@ class ConfigEnv:
     frame_alignment: bool = True
     qiangnao_dof_needed: int = 1
     sg100_dof_needed: int = 1
+    sg100_radians_per_model_unit: float = 1.0
     sg100_dof_offset: int = 0
     # 姿态使用弧度，顺序为左手 11 + 右手 11（TH_CMC_ABD, TH_MCP_FLEX, TH_IP_FLEX,
     # IF_MCP_ABD, IF_MCP_FLEX, IF_PIP_FLEX, MF_MCP_FLEX, MF_PIP_FLEX,
@@ -182,6 +183,8 @@ class ConfigEnv:
             # raise ValueError("qiangnao_dof_needed must be either 1 or 7")
         if self.sg100_dof_needed not in (1, 11):
             raise ValueError("sg100_dof_needed must be 1 or 11")
+        if not math.isfinite(self.sg100_radians_per_model_unit) or self.sg100_radians_per_model_unit <= 0:
+            raise ValueError("sg100_radians_per_model_unit must be finite and positive")
         if not isinstance(self.sg100_dof_offset, int) or self.sg100_dof_offset < 0:
             raise ValueError("sg100_dof_offset must be a non-negative integer")
         if self.sg100_dof_offset + self.sg100_dof_needed > 11:

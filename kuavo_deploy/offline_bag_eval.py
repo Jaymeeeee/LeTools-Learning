@@ -241,7 +241,9 @@ def _load_bag_frames(
                 ).astype(np.float32)
 
             sg100_state, sg100_action = binary_sg100(sg100_state), binary_sg100(sg100_action)
-        # Non-binary SG100 features are physical joint angles, as in conversion/live feedback.
+        elif kuavo.USE_SG100 and config.env.sg100_dof_needed == 11:
+            sg100_state = sg100_state / config.env.sg100_radians_per_model_unit
+            sg100_action = sg100_action / config.env.sg100_radians_per_model_unit
         rq2f85_state = _normalize_binary_or_range(rq2f85_state, binary_threshold=0.4, scale=0.8)
         rq2f85_action = _normalize_binary_or_range(rq2f85_action, binary_threshold=70, scale=255)
 

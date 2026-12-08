@@ -123,6 +123,7 @@ class KuavoBaseRosEnv(gym.Env):
         self.direct_to_wbc = config_kuavo_env.direct_to_wbc
         self.qiangnao_dof_needed = config_kuavo_env.qiangnao_dof_needed
         self.sg100_dof_needed = config_kuavo_env.sg100_dof_needed
+        self.sg100_radians_per_model_unit = config_kuavo_env.sg100_radians_per_model_unit
         self.sg100_dof_offset = config_kuavo_env.sg100_dof_offset
         self.sg100_open_pose = np.asarray(config_kuavo_env.sg100_open_pose, dtype=np.float64)
         self.sg100_close_pose = np.asarray(config_kuavo_env.sg100_close_pose, dtype=np.float64)
@@ -1072,8 +1073,7 @@ class KuavoBaseRosEnv(gym.Env):
                         + self.sg100_close_pose[hand_slice] * amount
                     )
                 elif values.size == 11:
-                    # 逐关节动作已是弧度，直接透传；仅按各关节实测合法区间限幅。
-                    positions = values
+                    positions = values * self.sg100_radians_per_model_unit
                 else:
                     raise ValueError(f"SG100 action must have 1 or 11 values per hand, got {values.size}")
                 # SG100 各关节量程不同（拇指 MCP 为负、小指 MCP_ABD 约 ±3.1），

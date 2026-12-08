@@ -51,6 +51,7 @@ class ObsBuffer:
         self.eef_type = getattr(env_cfg, "eef_type", None)
         self.is_binary = getattr(env_cfg, "is_binary", False)
         self.sg100_dof_needed = getattr(env_cfg, "sg100_dof_needed", 1)
+        self.sg100_radians_per_model_unit = getattr(env_cfg, "sg100_radians_per_model_unit", 1.0)
         self.sg100_dof_offset = getattr(env_cfg, "sg100_dof_offset", 0)
         self.sg100_binary_ratio = getattr(env_cfg, "sg100_binary_ratio", 0.1)
         self.sg100_open_pose = np.asarray(
@@ -257,6 +258,8 @@ class ObsBuffer:
                 ((offset,), (offset,)),
                 self.sg100_binary_ratio,
             ).tolist()
+        elif self.sg100_dof_needed == 11:
+            joint = [angle / self.sg100_radians_per_model_unit for angle in joint]
         slices = handle.get("params", {}).get("slice") or []
         joint = [value for start, end in slices for value in joint[start:end]]
         self._append_data(key, joint, msg.header.stamp.to_sec())
