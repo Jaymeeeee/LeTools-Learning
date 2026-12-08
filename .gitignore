@@ -250,3 +250,12 @@ outputs/train/act_20261204_231309/checkpoints/*
 !outputs/train/act_20261204_231309/checkpoints/320000/
 outputs/train/act_20261204_231309/checkpoints/320000/*
 !outputs/train/act_20261204_231309/checkpoints/320000/pretrained_model/
+
+# Final task1 under50s checkpoint.
+!outputs/train/act_20261207_005237/
+outputs/train/act_20261207_005237/*
+!outputs/train/act_20261207_005237/checkpoints/
+outputs/train/act_20261207_005237/checkpoints/*
+!outputs/train/act_20261207_005237/checkpoints/360000/
+outputs/train/act_20261207_005237/checkpoints/360000/*
+!outputs/train/act_20261207_005237/checkpoints/360000/pretrained_model/

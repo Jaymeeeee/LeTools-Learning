@@ -1,16 +1,16 @@
 # ACT task1: 200 epochs rounded up; launch with ACCELERATE_MIXED_PRECISION=bf16
 dataset:
-  repo_id: local/task1_full_fingertips_first_pass_200
-  root: /root/autodl-tmp/Projects/datasets/task1_full_fingertips_first_pass_200/lerobot
+  repo_id: local/task1_full_fingertips_under50s_first_pass_200
+  root: /root/autodl-tmp/Projects/datasets/task1_full_fingertips_under50s_first_pass_200/lerobot
   video_backend: torchcodec
   return_uint8: true
 training:
   resume: false
   output_dir: "outputs/train/act"
-  job_name: task1_full_fingertips_first_pass_200
+  job_name: task1_full_fingertips_under50s_first_pass_200
   batch_size: 64
-  steps: 320000
-  save_freq: 32000
+  steps: 360000
+  save_freq: 36000
   save_checkpoint: true
   num_workers: 24
   prefetch_factor: 2
