@@ -1,15 +1,15 @@
 # LeRobot ACT 简化配置。
 dataset: 
-  repo_id: "lerobot/task3_loop_feed_first_pass_200"  # 数据集名字，用来做标识。
-  root: /root/autodl-tmp/Projects/datasets/task3_loop_feed_first_pass_200/lerobot  # 数据地址
+  repo_id: "lerobot/task3_outer_grasp_200"  # 数据集名字，用来做标识。
+  root: /root/autodl-tmp/Projects/datasets/task3_outer_grasp_200/lerobot  # 数据地址
 
 training:
   resume: false
   output_dir: "outputs/train/act"
-  job_name: task3_loop_feed_first_pass_200
+  job_name: task3_outer_grasp_200
   batch_size: 32
-  steps: 480000
-  save_freq: 48000
+  steps: 500000
+  save_freq: 50000
   save_checkpoint: true
   num_workers: 16
   prefetch_factor: 2
