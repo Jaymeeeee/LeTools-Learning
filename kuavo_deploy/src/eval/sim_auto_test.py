@@ -216,6 +216,7 @@ def run_single_episode(config, policy, preprocessor, postprocessor, episode, out
     # from initial state to final state.
     rewards = []
     cam_keys = [k for k in observation.keys() if "images" in k or "depth" in k]
+    # cam_keys = [] #取消测试时录制
 
     frame_temp_dirs = {}
     for k in cam_keys:
