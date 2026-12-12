@@ -40,7 +40,7 @@ inference:  # 推理和评测设置
   policy_type: act  # 要加载的模型类型,外挂模式选择client, 选择client模式后下面的pretrained_path失去作用
   pretrained_path: /home/robot/kuavo-workspace/LeTools-Learning/outputs/train/act_task2_sg100_binary_20261130_154418/checkpoints/450000/pretrained_model  # 要加载的权重路径。
   eval_episodes: 10  # 评测跑多少条
-  max_episode_steps: 500  # 每条最多跑多少步
+  max_episode_steps: 600  # 每条最多跑多少步
   task_prompt: "Pick and Place"
 
   async_inference: false  # true：推理与动作执行并行；false：保持同步推理
