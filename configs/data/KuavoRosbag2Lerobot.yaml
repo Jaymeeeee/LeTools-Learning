@@ -14,8 +14,8 @@ hydra:  # Hydra 配置文件保存目录，仅供参数检查使用
 
 rosbag:
   mode: normal  # 可选: normal, resume, merge
-  rosbag_dir: /path/to/rosbags  # rosbag文件存放的目录。normal / resume 模式需要
-  target_dir: /path/to/target_dir  # 输出父目录；最终数据集会生成在 target_dir/lerobot
+  rosbag_dir: /home/robot/kuavo-workspace/kuavo-ros-opensource/src/data_challenge_simulator/examples/bags/run_2026-12-15_23-40-03  # rosbag文件存放的目录。normal / resume 模式需要
+  target_dir: /home/robot/kuavo-workspace/datasets/task2_continuous_285  # 输出父目录；最终数据集会生成在 target_dir/lerobot
   chunk_size: 100  # 分块流式处理每批帧数防止OOM，如果内存不足，可以适当减小该值（可选，默认 100）
   lerobot_dir_resume: /path/to/lerobot_resume  # resume 模式下，已有 lerobot 数据集的目录
   lerobot_dir_merge:
@@ -25,10 +25,10 @@ rosbag:
   parallel_workers: 4  # 并行进程数，建议使用4，若内存不足，可以适当减小该值
 
 dataset:
-  platform_type: "4pro"  # 硬件平台类型，可选: "4pro", "5w" 或 "5"，默认使用 configs/platform/platform_config.yaml 中的 default 值，比赛默认4pro
+  platform_type: "5w"  # 硬件平台类型，可选: "4pro", "5w" 或 "5"，默认使用 configs/platform/platform_config.yaml 中的 default 值，比赛默认4pro
   5w_wholebody: false  # 仅 platform_type=5w 时生效；追加4维下半身 state/action
-  5w_base_move: false  # 仅 platform_type=5w 时生效；在 action 末尾追加 /cmd_vel 的 [vx, vy, vyaw]
-  eef_type: leju_claw # 末端执行器类型，仿真选择：rq2f85, 真机可选：leju_claw（夹爪）、qiangnao、sg100（灵巧手）
+  5w_base_move: true  # 仅 platform_type=5w 时生效；在 action 末尾追加 /cmd_vel 的 [vx, vy, vyaw]
+  eef_type: sg100 # 末端执行器类型，仿真选择：rq2f85, 真机可选：leju_claw（夹爪）、qiangnao、sg100（灵巧手）
   which_arm: both  # 需要哪一只手臂的关节 + 图像数据，可选: left, right, both，注意图像数据会同时包含头部相机图像
  
   task_description: "Pick and Place" # 任务描述，自定义
