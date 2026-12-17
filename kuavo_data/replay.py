@@ -13,6 +13,7 @@ import sys
 import time
 
 from contextlib import contextmanager
+from uuid import uuid4
 from pathlib import Path
 from threading import Event
 
@@ -22,13 +23,14 @@ import pyarrow.parquet as pq
 
 # ==================== 1. 全局路径配置 ====================
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[1] # 当前是LeTools-Learning目录
 
-DATASET = ROOT.parent / "datasets/task2_continuous_285/lerobot"
-OUTPUT = ROOT / "outputs/task2_replay"
-SIM = ROOT.parent / "kuavo-ros-opensource"
+DATASET = ROOT.parent / "datasets/task2_continuous_285/lerobot" # 注意在ROOT的基础上又取了一个parent
+OUTPUT = ROOT / "outputs/task2_replay_1000"
+SCORE_CSV = OUTPUT / "scores.csv"  # 宿主机评分汇总文件，可单独指定绝对路径
+SIM = ROOT.parent / "kuavo-ros-opensource" # 仿真代码目录
 
-CONTAINER = os.getenv("SCENE1_CONTAINER", "kuavo-mpc-wbc")
+CONTAINER = os.getenv("SCENE1_CONTAINER", "kuavo-mpc-wbc") # 仿真容器名称
 
 # 添加项目模块和 ROS 自定义消息的搜索路径
 sys.path[:0] = [
@@ -49,13 +51,11 @@ def load_dataset(root):
         (root / "meta/info.json").read_text()
     )
 
-    # 读取 Episode 与随机场景 seed 的映射关系
-    with (root / "episode_mapping.csv").open(
-        encoding="utf-8-sig"
-    ) as stream:
+    # 读取 Episode 与随机场景 seed 的映射关系，rows是一个字典列表，字典的key是csv的表头，value是对应的值
+    with (root / "episode_mapping.csv").open(encoding="utf-8-sig") as stream:
         rows = sorted(
-            csv.DictReader(stream),
-            key=lambda r: int(r["episode_index"])
+            csv.DictReader(stream), # 把csv文件读成一个字典列表
+            key=lambda r: int(r["episode_index"]) # sorted函数按照key函数的返回值排序
         )
 
     # 从 Parquet 文件中提取动作及对应的轨迹编号、帧号
@@ -94,7 +94,6 @@ import os
 import signal
 import sys
 import threading
-import tempfile
 
 from functools import partial
 
@@ -102,12 +101,10 @@ import model_entry as entry
 from utils import model_score_store
 
 
-# 使用临时目录保存重放评分，避免覆盖正式评测结果
-scratch = tempfile.TemporaryDirectory()
-
+# 每次启动使用独立的官方评分目录，避免与上次会话混淆。
 model_score_store.ModelScoreStore = partial(
     model_score_store.ModelScoreStore,
-    root=scratch.name
+    root=os.environ["TASK2_SCORE_DIR"]
 )
 
 
@@ -156,18 +153,73 @@ except KeyboardInterrupt:
 """
 
 
-# ==================== 4. 启动和管理仿真 ====================
+# ==================== 4. 评分持久化与仿真管理 ====================
+
+COMPONENTS = ("grasp", "base_arrivals", "place", "bonus", "time_penalty", "over_sec")
+COLUMNS = ("session_id", "round", "episode_index", "original_round", "original_bag",
+           "seed", "valid", "score", *COMPONENTS, "score_elapsed_s", "finish_reason",
+           "dataset", "video", "source")
+
+
+def save_scores(path, records, mapping, dataset, output, source="official_json"):
+    """每次只追加已结算的新回合，按 seed 找回 LeRobot 编号。"""
+    with path.open("a+", encoding="utf-8-sig", newline="") as f:
+        f.seek(0)
+        header = next(csv.reader(f), None)
+        if header is not None and header != list(COLUMNS):
+            raise ValueError(f"已有评分表的列名不匹配，请检查 {path}")
+        f.seek(0, os.SEEK_END)
+        writer = csv.DictWriter(f, fieldnames=COLUMNS)
+        if header is None:
+            writer.writeheader()
+        for record in records:
+            row = mapping[int(record["seed"])]
+            episode = int(row["episode_index"])
+            values = record.get("score_values", {})
+            valid = record.get("valid", True)
+            parts = values.get("components", {})
+            writer.writerow({
+                "session_id": record["session_id"], "round": record["round"],
+                "episode_index": episode, "original_round": row.get("original_round", ""),
+                "original_bag": row.get("original_bag", ""), "seed": record["seed"],
+                "valid": int(valid), "score": record["score"] if valid else "",
+                **{key: parts.get(key, 0) if valid else "" for key in COMPONENTS},
+                "score_elapsed_s": values.get("score_elapsed_s", ""),
+                "finish_reason": record["finish_reason"], "dataset": dataset,
+                "video": output / f"episode_{episode:03d}.mp4", "source": source
+            })
+            print(f"episode={episode:03d} 得分={record.get('score', '无效')}", flush=True)
+        f.flush()
+        os.fsync(f.fileno())
+
 
 @contextmanager
-def simulator(seeds, log_path):
+def simulator(mapping, log_path, score_csv, dataset, output):
 
     import rosgraph
+
+    seeds = list(mapping)
+    score_dir = f"/tmp/task2_replay_scores/{uuid4().hex}"
+    saved = 0
+
+    def sync_scores():
+        # score.json 每轮都会覆盖，average.json 的 all_rounds 包含本次所有已结算回合。
+        nonlocal saved
+        raw = subprocess.check_output(
+            ["docker", "exec", CONTAINER, "cat", f"{score_dir}/task2/average.json"],
+            timeout=15
+        )
+        records = json.loads(raw)["all_rounds"]
+        if len(records) > saved:
+            save_scores(score_csv, records[saved:], mapping, dataset, output)
+            saved = len(records)
 
     # 构建 Docker 容器内部的仿真启动命令
     cmd = [
         "docker", "exec", "-i",
 
         "-e", "ROBOT_VERSION=400062",
+        "-e", f"TASK2_SCORE_DIR={score_dir}",
         "-e", "DISPLAY=" + os.getenv("TASK2_DISPLAY", ":1"),
 
         CONTAINER,
@@ -206,10 +258,12 @@ def simulator(seeds, log_path):
 
             # 等待 ROS Master 启动
             while not rosgraph.is_master_online():
+                if proc.poll() is not None:
+                    raise RuntimeError(f"仿真启动失败，请查看 {log_path}")
                 time.sleep(0.2)
 
             # 将控制权交给 with 语句内部的代码
-            yield proc
+            yield sync_scores
 
         finally:
 
@@ -218,6 +272,14 @@ def simulator(seeds, log_path):
 
             # 等待仿真进程结束
             proc.wait(timeout=60)
+
+            # 最后一轮没有 reset，官方在 shutdown 时才会结算未完成的回合。
+            try:
+                sync_scores()
+            except (subprocess.SubprocessError, OSError) as exc:
+                raise RuntimeError(f"评分同步失败，请检查容器中的 {score_dir}/task2/average.json") from exc
+            if saved != len(seeds):
+                print(f"注意：共结算 {saved}/{len(seeds)} 轮，请检查 {log_path}")
 
 
 # ==================== 5. 仿真控制配置 ====================
@@ -277,7 +339,9 @@ def replay(env, actions, start):
     env.reset()
 
     # 启动当前仿真回合
-    start()
+    result = start()
+    if not result.success:
+        raise RuntimeError(result.message)
 
     # 保存每个控制周期获得的头部图像
     frames = []
@@ -413,15 +477,29 @@ def main():
         else sorted(args.episodes)
     )
 
+    if not ids or ids[0] < 0 or ids[-1] >= len(rows):
+        parser.error("轨迹编号超出数据集范围")
+    if len(actions) != len(rows) or any(int(r["episode_index"]) != i for i, r in enumerate(rows)):
+        raise ValueError("动作轨迹与 episode_mapping.csv 不匹配")
+
     # 获取对应的随机场景 seed
     seeds = [
         int(rows[i]["seed"])
         for i in ids
     ]
 
+    if len(set(seeds)) != len(ids):
+        parser.error("本次重放的 seed 重复，无法唯一匹配轨迹")
+    mapping = {seed: rows[i] for i, seed in zip(ids, seeds)}
+    dataset = args.dataset.expanduser().resolve()
+
     # 创建视频输出目录
     output = args.output.expanduser().resolve()
     output.mkdir(parents=True, exist_ok=True)
+    score_csv = Path(SCORE_CSV).expanduser().resolve()
+    score_csv.parent.mkdir(parents=True, exist_ok=True)
+    save_scores(score_csv, [], mapping, dataset, output)  # 启动前确认文件可写、表头一致
+    print(f"评分汇总文件 {score_csv}")
 
 
     # -------- 加载仿真配置 --------
@@ -446,7 +524,7 @@ def main():
 
     # -------- 启动仿真环境 --------
 
-    with simulator(seeds, log_path):
+    with simulator(mapping, log_path, score_csv, dataset, output) as sync_scores:
 
         rospy.init_node(
             "task2_replay",
@@ -544,7 +622,10 @@ def main():
                     ready.clear()
 
                     # 重置仿真，自动切换至下一个 seed
-                    reset()
+                    result = reset()
+                    if not result.success:
+                        raise RuntimeError(result.message)
+                    sync_scores()
 
         finally:
 
